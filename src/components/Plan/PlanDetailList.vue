@@ -16,7 +16,7 @@ import BaseTabs from '@/components/common/BaseTabs.vue';
 import BaseTabPane from '@/components/common/BaseTabPane.vue';
 import BaseCheckbox from '@/components/common/BaseCheckbox.vue';
 import BaseButton from '@/components/common/BaseButton.vue';
-import BaseInput from '@/components/common/BaseInput.vue';
+// import BaseInput from '@/components/common/BaseInput.vue';
 import TravelSummary from '@/components/TravelComponents/TravelSummary.vue';
 import showMessage from '@/composable/showMessage';
 import TransitTravel from '@/components/TravelComponents/TransitTravel.vue';
@@ -30,6 +30,7 @@ import PlanForm from '@/components/Plan/PlanForm.vue';
 import useProfileStore from '@/stores/profile';
 import useModal from '@/composable/useModal';
 import { toggleWishingWellVisible } from '@/composable/toggleWishingWell';
+import SwitchDays from './SwitchDays.vue';
 
 const route = useRoute();
 const profileStore = useProfileStore();
@@ -148,7 +149,50 @@ async function openPlanModal () {
 }
 
 async function openSwitchDaysModal () {
+  const daysOptions = detailPlanStore.planDetail!.days.map((day) => ({
+    value: day.dayNumber,
+    label: `第${day.dayNumber}天`,
+  }));
 
+  const result = await open(
+    markRaw(SwitchDays),
+    {
+      daysOptions,
+    },
+    {
+      size: 'sm',
+      title: '轉換天數',
+    },
+  );
+
+  if (result.type === 'close') {
+    return;
+  }
+
+  if (result.data[0] === '' || result.data[1] === '') {
+    showMessage({
+      text: '轉換失敗，請確認天數是否正確',
+      type: 'error',
+    });
+
+    return;
+  }
+
+  const responseResult = await detailPlanStore.switchPlanDays(result.data);
+
+  if (responseResult) {
+    showMessage({
+      text: '轉換成功',
+      type: 'success',
+    });
+
+    return;
+  }
+
+  showMessage({
+    text: '轉換失敗，請重新嘗試',
+    type: 'error',
+  });
 }
 
 onMounted(async () => {

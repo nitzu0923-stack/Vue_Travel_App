@@ -244,6 +244,7 @@ const useDetailPlanStore = defineStore('detailPlan', {
       dailyId: string,
       travelIds: string[],
     }) {
+      // TODO製作後端後，都交由後端處理
       await new Promise((resolve) => setTimeout(resolve, 300));
 
       // TODO模擬有機率性失敗
@@ -268,16 +269,27 @@ const useDetailPlanStore = defineStore('detailPlan', {
       return true;
     },
 
-    async switchPlanDays (params: {
-      dailyIds: string[],
-    }) {
+    async switchPlanDays (days: [string, string]) {
+      // TODO製作後端後，都交由後端處理
       await new Promise((resolve) => setTimeout(resolve, 300));
 
-      const newDays = params.dailyIds
-        .map((id) => this.planDetail!.days.find((day) => day.dailyId === id))
-        .filter((day) => day !== undefined) as DailyPlan[];
+      // TODO製作後端後，都交由後端處理
+      const currentDays = [...this.planDetail!.days];
 
-      this.planDetail!.days = newDays;
+      const day1 = currentDays.find((day) => day.dayNumber === days[0]);
+      const day2 = currentDays.find((day) => day.dayNumber === days[1]);
+
+      if (day1 && day2) {
+        const tempTravels = day1.travels;
+
+        day1.travels = day2.travels;
+        day2.travels = tempTravels;
+      }
+
+      this.planDetail!.days = currentDays;
+      this.draftPlanDetail = JSON.parse(JSON.stringify(this.planDetail));
+
+      return true;
     },
 
     async addTravelDays () {
