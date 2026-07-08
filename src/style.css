@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #D2E4ED;
+  --color-white: #FDFBF7;
+  --color-attraction: #4A90E2;
+  --color-dining: #F5A623;
+  --color-activity: #6AB61A;
+  --color-transit: #8291A1;
+  --color-stay: #B166F7;
+  --color-shopping: #FF5252;
+  --color-backup: #FFB3D4;
+  --color-danger: #F43F5E;
+  --z-index-header: 10;
+  --z-index-planSearch: 10;
+  --z-index-modal: 100;
+  --z-index-messageBox: 1000;
+  --z-index-message: 10000;
+}
+@layer base {
+  ::-webkit-scrollbar {
+  height: 3px;
+  width: 6px;
+}
+  ::-webkit-scrollbar-thumb {
+    background-color: rgba(0, 0, 0, 0.4);
+    border-radius: 10px;
+  }
+}
+
+body {
+  position: relative;
+  min-height: 100vh; 
+}
+
+#app {
+  position: relative;
+  width: 100vw;
+  overflow-x: hidden;
+}
