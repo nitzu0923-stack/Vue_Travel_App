@@ -463,7 +463,10 @@ const useDetailPlanStore = defineStore('detailPlan', {
       this.wishlist.push(params);
     },
 
-    async removeWishingWell (placeId: string) {
+    async removeWishingItem (placeId: string) {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+
+      this.wishlist = this.wishlist.filter((item) => item.placeId !== placeId);
     },
 
     async invite (userName: string, role: 'editor' | 'viewer' | 'helper') {

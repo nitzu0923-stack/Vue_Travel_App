@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed, markRaw, onMounted } from 'vue';
+import {
+  computed, markRaw, onMounted,
+} from 'vue';
 import BaseAvatar from '@/components/common/BaseAvatar.vue';
 import BasePreviewImage from '@/components/common/BasePreviewImage.vue';
 import LocationCardDetail from '@/components/Plan/LocationCardDetail.vue';
@@ -59,6 +61,10 @@ function openLocationCardDetailModal (item: {
     { placeId },
     { size: 'xl', title },
   );
+}
+
+function removeWhiteItem (placeId: string) {
+  detailPlanStore.removeWishingItem(placeId);
 }
 
 onMounted(() => {
@@ -135,8 +141,9 @@ onMounted(() => {
           v-for="item in value.items"
           :key="item.placeId"
           class="
+            relative
             flex flex-col gap-[8px] shrink-0 items-center
-            pt-[2px]
+            pt-[8px]
             border-1 border-transit/50
             bg-transit/10
             rounded-[16px]
@@ -144,11 +151,27 @@ onMounted(() => {
           "
           @click="openLocationCardDetailModal({ title: item.title, placeId: item.placeId })"
         >
+          <div
+            class="
+              absolute top-[-2px] right-[-2px]
+              flex flex-row justify-center items-center
+              w-[24px] h-[24px]
+              text-[16px]
+              rounded-[16px]
+              text-white
+              bg-danger
+              cursor-pointer
+              z-1
+            "
+            @click.stop="removeWhiteItem(item.placeId)"
+          >
+            ✕
+          </div>
           <BasePreviewImage
             :src="item.placeImage"
             alt=""
-            width="150px"
-            height="150px"
+            width="120px"
+            height="120px"
             object-fit="contain"
             @click.stop
           />
