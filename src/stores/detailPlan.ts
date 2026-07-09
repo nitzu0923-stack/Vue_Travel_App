@@ -320,6 +320,28 @@ const useDetailPlanStore = defineStore('detailPlan', {
       this.draftPlanDetail = JSON.parse(JSON.stringify(this.planDetail));
     },
 
+    async minusTravelDays (params: string[]) {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+
+      if (!this.planDetail) {
+        return;
+      }
+
+      const remainingDays = this.planDetail.days.filter(
+        (day) => !params.includes(day.dayNumber),
+      );
+
+      // Re-number the remaining days
+      this.planDetail.days = remainingDays.map((day, index) => ({
+        ...day,
+        dayNumber: (index + 1).toString(),
+      }));
+
+      // console.log(this.planDetail.days); // Removed for production code
+
+      this.draftPlanDetail = JSON.parse(JSON.stringify(this.planDetail));
+    },
+
     async getWishlist () {
       await new Promise((resolve) => setTimeout(resolve, 300));
 
