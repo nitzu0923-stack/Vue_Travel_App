@@ -3,6 +3,9 @@ import {
   ref, provide, onMounted,
 } from 'vue';
 
+const { align = 'left' } = defineProps<{
+  align?: 'left' | 'right' | 'center'
+}>();
 const modelValue = defineModel<string>();
 
 const tabList = ref<{ label: string; value: string }[]>([]);
@@ -45,6 +48,11 @@ onMounted(() => {
       border-b border-transit/20
       overflow-x-auto whitespace-nowrap
     "
+    :class="{
+      'justify-center': align === 'center',
+      'justify-start': align === 'left',
+      'justify-end': align === 'right',
+    }"
   >
     <div
       v-for="tableItem in tabList"
