@@ -1,9 +1,21 @@
 <script setup lang="ts">
+import { useRoute } from 'vue-router';
+// TODO 需整個修改
+
 const currentYear = new Date().getFullYear();
+
+const route = useRoute();
 </script>
 
 <template>
-  <footer class="w-full bg-white border-t border-gray-200 mt-[100px] py-10">
+  <footer
+    class="
+      w-full bg-white border-t border-gray-200 mt-[100px] py-10
+    "
+    :class="{
+      'absolute bottom-0': route.name === 'loginPage',
+    }"
+  >
     <div class="max-w-[1200px] mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
       <div class="flex flex-col gap-2">
         <div class="text-2xl font-bold text-attraction">TravelApp</div>
