@@ -11,7 +11,7 @@ import BaseDateRange from '@/components/common/BaseDateRange.vue';
 
 export interface SchemaItem<T> {
   key: keyof T;
-  label: string;
+  label?: string;
   component: Component;
   props?: Record<string, any>;
   events?: {

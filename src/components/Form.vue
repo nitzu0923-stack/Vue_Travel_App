@@ -23,6 +23,7 @@ const formData = defineModel<T>({ required: true });
       "
     >
       <label
+        v-if="item.label"
         class="
           min-w-[80px] h-full
           text-[16px] text-nowrap
@@ -37,6 +38,10 @@ const formData = defineModel<T>({ required: true });
           v-bind="item.props"
           :disabled="disabled"
           v-on="item.events || {}"
+        />
+        <slot
+          :name="item.key"
+          :value="formData[item.key]"
         />
       </div>
     </div>
