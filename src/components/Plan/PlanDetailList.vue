@@ -5,6 +5,7 @@ import {
   onMounted,
   markRaw,
   type Component,
+  watch,
 } from 'vue';
 import { useRoute } from 'vue-router';
 import {
@@ -31,12 +32,17 @@ import useProfileStore from '@/stores/profile';
 import useModal from '@/composable/useModal';
 import { toggleWishingWellVisible } from '@/composable/toggleWishingWell';
 import SwitchDays from './SwitchDays.vue';
+import MinusDays from './MinusDays.vue';
 
 const route = useRoute();
 const profileStore = useProfileStore();
 const detailPlanStore = useDetailPlanStore();
 const { open } = useModal();
 const activeTab = ref('');
+const daysOptions = computed(() => detailPlanStore.planDetail!.days.map((day) => ({
+  value: day.dayNumber,
+  label: `第${day.dayNumber}天`,
+})));
 
 const onEnd = async (dailyId: string) => {
   const currentDay = detailPlanStore.planDetail!.days.find(
@@ -149,15 +155,10 @@ async function openPlanModal () {
 }
 
 async function openSwitchDaysModal () {
-  const daysOptions = detailPlanStore.planDetail!.days.map((day) => ({
-    value: day.dayNumber,
-    label: `第${day.dayNumber}天`,
-  }));
-
   const result = await open(
     markRaw(SwitchDays),
     {
-      daysOptions,
+      daysOptions: daysOptions.value,
     },
     {
       size: 'sm',
@@ -192,6 +193,48 @@ async function openSwitchDaysModal () {
   showMessage({
     text: '轉換失敗，請重新嘗試',
     type: 'error',
+  });
+}
+
+async function openMinusDaysModal () {
+  const result = await open(
+    markRaw(MinusDays),
+    {
+      daysoptions: daysOptions.value,
+    },
+    {
+      size: 'sm',
+      title: '減少天數',
+    },
+  );
+
+  if (result.type === 'close') {
+    return;
+  }
+
+  if (result.data.length === 0) {
+    showMessage({
+      text: '減少失敗，請確認天數是否正確',
+      type: 'error',
+    });
+
+    return;
+  }
+
+  if (result.data.length === daysOptions.value.length) {
+    showMessage({
+      text: '減少失敗，天數不可全部清除',
+      type: 'error',
+    });
+
+    return;
+  }
+
+  await detailPlanStore.minusTravelDays(result.data);
+
+  showMessage({
+    text: '減少成功',
+    type: 'success',
   });
 }
 
@@ -252,7 +295,7 @@ onMounted(async () => {
         </BaseButton>
         <BaseButton
           :disabled="detailPlanStore.isExpired"
-          @click="addTravelDays"
+          @click="openMinusDaysModal"
         >
           減少天數
         </BaseButton>
