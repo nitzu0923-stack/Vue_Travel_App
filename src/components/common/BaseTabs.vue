@@ -3,6 +3,9 @@ import {
   ref, provide, onMounted,
 } from 'vue';
 
+const { align = 'left' } = defineProps<{
+  align?: 'left' | 'right' | 'center'
+}>();
 const modelValue = defineModel<string>();
 
 const tabList = ref<{ label: string; value: string }[]>([]);
@@ -11,9 +14,21 @@ function registerTab (tab: { label: string; value: string }) {
   tabList.value.push(tab);
 }
 
+function unregisterTab (valueToRemove: string) {
+  tabList.value = tabList.value.filter((tab) => tab.value !== valueToRemove);
+
+  // 2. 防呆：如果被刪除的剛好是當前啟用的標籤，將焦點切回第一個標籤
+  if (modelValue.value === valueToRemove && tabList.value.length > 0) {
+    modelValue.value = tabList.value[0]!.value;
+  } else if (tabList.value.length === 0) {
+    modelValue.value = undefined; // 如果全刪光了，清空值
+  }
+}
+
 provide('tabsProvider', {
   modelValue,
   registerTab,
+  unregisterTab,
 });
 
 // 使用useModal+BaseTabs的時候，因載入順序問題會有資料為undefined的錯誤，所以在初始如果為undefined則自動把第0個貼上
@@ -33,6 +48,11 @@ onMounted(() => {
       border-b border-transit/20
       overflow-x-auto whitespace-nowrap
     "
+    :class="{
+      'justify-center': align === 'center',
+      'justify-start': align === 'left',
+      'justify-end': align === 'right',
+    }"
   >
     <div
       v-for="tableItem in tabList"
